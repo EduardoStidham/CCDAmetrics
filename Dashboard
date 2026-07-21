@@ -1,0 +1,1483 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HISD CCDA Executive Metric Tracker System</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        hisdNavy: '#002D62',
+                        hisdBlue: '#0056B3',
+                        hisdGold: '#D4AF37',
+                        hisdLightBg: '#F8FAFC',
+                        mgrGreen: '#D1FAE5',
+                        mgrBlue: '#DBEAFE',
+                        mgrRed: '#FEE2E2',
+                        mgrGray: '#F3F4F6',
+                        mgrPink: '#FCE7F3',
+                        mgrYellow: '#FEF3C7',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .tab-active {
+            border-bottom: 3px solid #D4AF37;
+            color: #002D62;
+            font-weight: 700;
+            background-color: #FFFFFF;
+        }
+        .mgr-castillo { background-color: #D1FAE5; color: #065F46; border: 1px solid #A7F3D0; }
+        .mgr-fox { background-color: #DBEAFE; color: #1E40AF; border: 1px solid #BFDBFE; }
+        .mgr-zumberge { background-color: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
+        .mgr-pettite { background-color: #F3F4F6; color: #374151; border: 1px solid #E5E7EB; }
+        .mgr-jamison { background-color: #FCE7F3; color: #9D174D; border: 1px solid #FBCFE8; }
+        .mgr-hopkins { background-color: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+
+        .status-on-track { background-color: #DEF7EC; color: #03543F; font-weight: 600; }
+        .status-off-pace { background-color: #FDE8E8; color: #9B1C1C; font-weight: 600; }
+        .status-at-risk { background-color: #FEF08A; color: #713F12; font-weight: 600; }
+        .status-complete { background-color: #E1EFFE; color: #1E429F; font-weight: 600; }
+        .status-not-started { background-color: #F3F4F6; color: #4B5563; font-weight: 600; }
+        
+        ::-webkit-scrollbar { height: 8px; width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <!-- TOP HEADER / BRANDING BAR -->
+    <header class="bg-hisdNavy text-white shadow-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row justify-between items-center gap-3">
+            <div class="flex items-center space-x-3 w-full md:w-auto">
+                <div class="w-10 h-10 bg-hisdGold text-hisdNavy rounded-lg flex items-center justify-center font-black text-xl shadow shrink-0">
+                    HISD
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-wide leading-tight">Curriculum, Counselor, Design & Assessment (CCDA)</h1>
+                    <p class="text-xs text-slate-300">Executive Metric & Backward Planning System • Google Sheets Live Ready</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 w-full md:w-auto justify-end">
+                <button onclick="openNewTeamModal()" class="bg-hisdBlue hover:bg-blue-600 text-white font-bold text-xs px-3 py-2 rounded-md shadow transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-folder-plus"></i>
+                    <span>+ Add Team Tab</span>
+                </button>
+                <button onclick="openEntryModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3 py-2 rounded-md shadow transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Log Update</span>
+                </button>
+                <button onclick="exportWeeklyLogToCSV()" class="bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs px-3 py-2 rounded-md shadow transition flex items-center space-x-1.5" title="Export Weekly Log to CSV">
+                    <i class="fa-solid fa-file-csv"></i>
+                    <span>Export CSV</span>
+                </button>
+                <button onclick="openScriptModal()" class="bg-hisdGold hover:bg-yellow-500 text-hisdNavy font-bold text-xs px-3 py-2 rounded-md shadow transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-code"></i>
+                    <span>Apps Script</span>
+                </button>
+                <button onclick="resetToDefaults()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold text-xs px-2.5 py-2 rounded-md shadow transition" title="Reset Demo Data">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- GOOGLE SHEETS TAB BAR -->
+        <div class="bg-slate-800 text-slate-300 text-xs px-2 pt-1 border-t border-slate-700 flex space-x-1 overflow-x-auto select-none" id="tabBar">
+            <!-- Dynamic Tabs injected via JS -->
+        </div>
+    </header>
+
+    <!-- MAIN VIEW CONTAINER -->
+    <main class="flex-grow p-4 md:p-6 max-w-7xl mx-auto w-full">
+        
+        <!-- ========================================== -->
+        <!-- TAB 1: DC DASHBOARD                        -->
+        <!-- ========================================== -->
+        <div id="view_DC_Dashboard" class="tab-content space-y-6">
+            <!-- Top Metric Scorecard Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <div class="text-slate-500 text-xs font-semibold uppercase tracking-wider">Dept Completion</div>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <span class="text-3xl font-extrabold text-hisdNavy" id="kpiDeptCompletion">84.2%</span>
+                        <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">+3.8% wk</span>
+                    </div>
+                    <div class="w-full bg-slate-100 h-2 rounded-full mt-3 overflow-hidden">
+                        <div class="bg-hisdNavy h-2 rounded-full transition-all duration-500" id="kpiDeptCompletionBar" style="width: 84.2%"></div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <div class="text-slate-500 text-xs font-semibold uppercase tracking-wider">Weekly Compliance</div>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <span class="text-3xl font-extrabold text-emerald-600" id="kpiWeeklyCompliance">96.0%</span>
+                        <span class="text-xs font-semibold text-slate-500" id="kpiReportingRatio">6 / 6 Teams</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-2">Log updates submitted this week</p>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <div class="text-slate-500 text-xs font-semibold uppercase tracking-wider">Monthly Progress</div>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <span class="text-3xl font-extrabold text-blue-600" id="kpiMonthlyProgress">88.5%</span>
+                        <span class="text-xs font-semibold text-slate-500">Jun '26 - Jun '27</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-2">Pacing against monthly goals</p>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <div class="text-slate-500 text-xs font-semibold uppercase tracking-wider">Metrics Off Pace</div>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <span class="text-3xl font-extrabold text-red-600" id="kpiOffPaceCount">2</span>
+                        <span class="text-xs font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded">Action Needed</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-2">Requires Executive Director Support</p>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <div class="text-slate-500 text-xs font-semibold uppercase tracking-wider">Support Requests</div>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <span class="text-3xl font-extrabold text-amber-600" id="kpiSupportCount">3</span>
+                        <span class="text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded">ED / Deputy</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-2">Escalations requesting decisions</p>
+                </div>
+            </div>
+
+            <!-- Executive Leadership Overview & Pressing Risks -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Pressing Risks & Immediate Moves -->
+                <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+                    <div class="flex justify-between items-center mb-4 border-b border-slate-100 pb-3">
+                        <div>
+                            <h2 class="text-base font-bold text-hisdNavy"><i class="fa-solid fa-triangle-exclamation text-amber-500 mr-2"></i>Pressing Risks & Executive Escalations</h2>
+                            <p class="text-xs text-slate-500">At-a-glance priority escalations requiring leadership decisions</p>
+                        </div>
+                        <span class="text-xs bg-emerald-100 text-emerald-800 font-bold px-2.5 py-1 rounded-full"><i class="fa-solid fa-wifi mr-1"></i>Live Sync Active</span>
+                    </div>
+                    <div class="space-y-3" id="executiveRiskContainer">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+
+                <!-- Manager Portfolio Health -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+                    <h2 class="text-base font-bold text-hisdNavy mb-1"><i class="fa-solid fa-users-gear text-hisdGold mr-2"></i>Manager / ED Portfolio Health</h2>
+                    <p class="text-xs text-slate-500 mb-4">Compliance & Off Pace breakdown by assigned leader</p>
+
+                    <div class="space-y-3" id="managerPortfolioContainer">
+                        <!-- Dynamic Manager list -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: TEAM INDEX                         -->
+        <!-- ========================================== -->
+        <div id="view_Team_Index" class="tab-content hidden space-y-4">
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col md:flex-row justify-between md:items-center gap-4">
+                <div>
+                    <h2 class="text-lg font-bold text-hisdNavy">Team Master Index & Compliance Directory</h2>
+                    <p class="text-xs text-slate-500">Summary of all CCDA department teams, compliance rates, and manager assignments</p>
+                </div>
+                <div class="flex flex-wrap space-x-2">
+                    <input type="text" id="teamSearch" placeholder="Search team or manager..." onkeyup="filterTeamIndex()" class="text-xs border border-slate-300 rounded-md px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-hisdNavy">
+                    <button onclick="openNewTeamModal()" class="bg-hisdBlue hover:bg-blue-600 text-white text-xs font-bold px-3 py-1.5 rounded-md transition flex items-center space-x-1">
+                        <i class="fa-solid fa-folder-plus"></i>
+                        <span>Add Team Tab</span>
+                    </button>
+                    <button onclick="openEntryModal()" class="bg-hisdNavy hover:bg-hisdBlue text-white text-xs font-bold px-3 py-1.5 rounded-md transition flex items-center space-x-1">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Add Metric Log</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left" id="teamIndexTable">
+                        <thead class="bg-hisdNavy text-white font-semibold uppercase tracking-wider">
+                            <tr>
+                                <th class="p-3">Team Name</th>
+                                <th class="p-3">Department</th>
+                                <th class="p-3">Assigned Manager / ED</th>
+                                <th class="p-3">Director Lead</th>
+                                <th class="p-3 text-center">Weekly Compliance</th>
+                                <th class="p-3 text-center">Monthly Progress</th>
+                                <th class="p-3 text-center">Overall %</th>
+                                <th class="p-3 text-center">Metrics Off Pace</th>
+                                <th class="p-3 text-center">Support Requests</th>
+                                <th class="p-3">Status</th>
+                                <th class="p-3 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 font-medium">
+                            <!-- Rows rendered dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: WEEKLY REPORT LOG                  -->
+        <!-- ========================================== -->
+        <div id="view_Weekly_Report_Log" class="tab-content hidden space-y-4">
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col md:flex-row justify-between md:items-center gap-3">
+                <div>
+                    <h2 class="text-lg font-bold text-hisdNavy">Weekly Report Log (Single Source of Truth)</h2>
+                    <p class="text-xs text-slate-500">Teams input their data here weekly. Monthly views update automatically without duplicate entries.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 items-center">
+                    <input type="text" id="weeklySearch" placeholder="Filter metrics..." onkeyup="filterWeeklyLog()" class="text-xs border border-slate-300 rounded-md px-2.5 py-1.5 bg-slate-50">
+                    <select id="statusFilter" onchange="filterWeeklyLog()" class="text-xs border border-slate-300 rounded-md px-2.5 py-1.5 bg-slate-50 font-semibold">
+                        <option value="ALL">All Statuses</option>
+                        <option value="On Track">On Track</option>
+                        <option value="Off Pace">Off Pace</option>
+                        <option value="At Risk">At Risk</option>
+                        <option value="Complete">Complete</option>
+                    </select>
+                    <button onclick="exportWeeklyLogToCSV()" class="bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold px-3 py-1.5 rounded-md transition flex items-center space-x-1">
+                        <i class="fa-solid fa-file-csv"></i>
+                        <span>Export CSV</span>
+                    </button>
+                    <button onclick="openEntryModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-md transition flex items-center space-x-1">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Add Weekly Update</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto max-h-[600px]">
+                    <table class="w-full text-[11px] text-left border-collapse" id="weeklyLogTable">
+                        <thead class="bg-slate-800 text-white font-semibold uppercase sticky top-0 z-10">
+                            <tr>
+                                <th class="p-2.5 border-r border-slate-700">Wk Start</th>
+                                <th class="p-2.5 border-r border-slate-700">Team</th>
+                                <th class="p-2.5 border-r border-slate-700">Metric Name</th>
+                                <th class="p-2.5 border-r border-slate-700">Manager / ED</th>
+                                <th class="p-2.5 border-r border-slate-700 text-right">Monthly Target</th>
+                                <th class="p-2.5 border-r border-slate-700 text-right">Current Value</th>
+                                <th class="p-2.5 border-r border-slate-700 text-center">Progress %</th>
+                                <th class="p-2.5 border-r border-slate-700">Status</th>
+                                <th class="p-2.5 border-r border-slate-700">Movement</th>
+                                <th class="p-2.5 border-r border-slate-700">Root Cause (if Off Pace)</th>
+                                <th class="p-2.5 border-r border-slate-700">Solution / Action</th>
+                                <th class="p-2.5 border-r border-slate-700">Owner</th>
+                                <th class="p-2.5 border-r border-slate-700">Support Needed</th>
+                                <th class="p-2.5 text-center">Submitted</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200">
+                            <!-- Rows loaded via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 4: MONTHLY BY TEAM                     -->
+        <!-- ========================================== -->
+        <div id="view_Monthly_By_Team" class="tab-content hidden space-y-4">
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                <h2 class="text-lg font-bold text-hisdNavy">Monthly Rollup by Team (June 2026 – June 2027)</h2>
+                <p class="text-xs text-slate-500">Auto-calculated monthly compliance & pacing percentages across all 13 monthly benchmark periods.</p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left border-collapse">
+                        <thead class="bg-hisdNavy text-white font-semibold">
+                            <tr>
+                                <th class="p-3 border-r border-hisdBlue">Team Name</th>
+                                <th class="p-3 border-r border-hisdBlue">Department</th>
+                                <th class="p-3 border-r border-hisdBlue">Manager / ED</th>
+                                <th class="p-3 border-r border-hisdBlue bg-amber-600 text-white text-center">Avg Compliance</th>
+                                <th class="p-3 border-r border-hisdBlue bg-red-600 text-white text-center">Metrics Off Pace</th>
+                                <th class="p-3 border-r border-hisdBlue bg-amber-700 text-white text-center">Support Requests</th>
+                                <th class="p-2 text-center border-r border-hisdBlue">Jun '26</th>
+                                <th class="p-2 text-center border-r border-hisdBlue">Jul '26</th>
+                                <th class="p-2 text-center border-r border-hisdBlue">Aug '26</th>
+                                <th class="p-2 text-center border-r border-hisdBlue">Sep '26</th>
+                                <th class="p-2 text-center border-r border-hisdBlue">Oct '26</th>
+                                <th class="p-2 text-center border-r border-hisdBlue">Nov '26</th>
+                                <th class="p-2 text-center border-r border-hisdBlue">Dec '26</th>
+                                <th class="p-2 text-center border-r border-hisdBlue">Jan '27</th>
+                                <th class="p-2 text-center border-r border-hisdBlue">Feb '27</th>
+                                <th class="p-2 text-center border-r border-hisdBlue">Mar '27</th>
+                                <th class="p-2 text-center border-r border-hisdBlue">Apr '27</th>
+                                <th class="p-2 text-center border-r border-hisdBlue">May '27</th>
+                                <th class="p-2 text-center">Jun '27</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 font-medium" id="monthlyByTeamBody">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 5: MONTHLY BY METRIC                   -->
+        <!-- ========================================== -->
+        <div id="view_Monthly_By_Metric" class="tab-content hidden space-y-4">
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                <h2 class="text-lg font-bold text-hisdNavy">Monthly Performance Breakdown by Metric</h2>
+                <p class="text-xs text-slate-500">Drill-down view evaluating individual metric targets against monthly progress</p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left border-collapse" id="monthlyMetricTable">
+                        <thead class="bg-slate-800 text-white font-semibold uppercase">
+                            <tr>
+                                <th class="p-3">Team</th>
+                                <th class="p-3">Metric Name</th>
+                                <th class="p-3">Manager / ED</th>
+                                <th class="p-3 text-right">Monthly Target</th>
+                                <th class="p-3 text-right">Monthly Actual</th>
+                                <th class="p-3 text-center">Progress %</th>
+                                <th class="p-3">Movement</th>
+                                <th class="p-3">Status</th>
+                                <th class="p-3">Off Pace Indicator</th>
+                                <th class="p-3">Support Needed</th>
+                                <th class="p-3">Leadership Action Required</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 6: HISD CALENDAR 2026-2027             -->
+        <!-- ========================================== -->
+        <div id="view_HISD_Calendar_2026_2027" class="tab-content hidden space-y-4">
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                <h2 class="text-lg font-bold text-hisdNavy"><i class="fa-solid fa-calendar-days text-hisdGold mr-2"></i>HISD Academic Calendar & Deadlines (2026–2027)</h2>
+                <p class="text-xs text-slate-500">Auto-populated timeline linking vertical milestones to reporting deadlines across HISD grading periods.</p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left divide-y divide-slate-200">
+                        <thead class="bg-hisdNavy text-white font-semibold">
+                            <tr>
+                                <th class="p-3">Deadline Date</th>
+                                <th class="p-3">HISD Period</th>
+                                <th class="p-3">Team</th>
+                                <th class="p-3">Metric Milestone / Deliverable</th>
+                                <th class="p-3">Owner</th>
+                                <th class="p-3">Status</th>
+                                <th class="p-3">Support Escalation</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200" id="calendarTableBody">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 7: DROPDOWNS & LEGEND                  -->
+        <!-- ========================================== -->
+        <div id="view_Dropdowns_Legend" class="tab-content hidden space-y-6">
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                <h2 class="text-lg font-bold text-hisdNavy">Dropdown Validation Rules & Color Legend</h2>
+                <p class="text-xs text-slate-500">Standardized dropdown categories, color coding rules, and department listings for the workbook.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Managers Dropdown with Color Key -->
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <h3 class="text-sm font-bold text-hisdNavy mb-3 pb-2 border-b border-slate-100"><i class="fa-solid fa-user-tie text-hisdGold mr-2"></i>Manager / Executive Director Dropdown</h3>
+                    <div class="space-y-2 text-xs font-semibold">
+                        <div class="p-2 rounded border mgr-castillo flex justify-between items-center">
+                            <span>CastilloGuajardo, Elizabeth E</span>
+                            <span class="text-[10px] bg-white px-1.5 py-0.5 rounded font-mono border">GREEN</span>
+                        </div>
+                        <div class="p-2 rounded border mgr-fox flex justify-between items-center">
+                            <span>Frasher Fox, Tracy</span>
+                            <span class="text-[10px] bg-white px-1.5 py-0.5 rounded font-mono border">BLUE</span>
+                        </div>
+                        <div class="p-2 rounded border mgr-zumberge flex justify-between items-center">
+                            <span>Zumberge, Paige</span>
+                            <span class="text-[10px] bg-white px-1.5 py-0.5 rounded font-mono border">RED</span>
+                        </div>
+                        <div class="p-2 rounded border mgr-pettite flex justify-between items-center">
+                            <span>Pettite, Jennifer</span>
+                            <span class="text-[10px] bg-white px-1.5 py-0.5 rounded font-mono border">GRAY</span>
+                        </div>
+                        <div class="p-2 rounded border mgr-jamison flex justify-between items-center">
+                            <span>Jamison, Alix E</span>
+                            <span class="text-[10px] bg-white px-1.5 py-0.5 rounded font-mono border">PINK</span>
+                        </div>
+                        <div class="p-2 rounded border mgr-hopkins flex justify-between items-center">
+                            <span>Hopkins, Candace C</span>
+                            <span class="text-[10px] bg-white px-1.5 py-0.5 rounded font-mono border">YELLOW</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status & Movement Legend -->
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <h3 class="text-sm font-bold text-hisdNavy mb-3 pb-2 border-b border-slate-100"><i class="fa-solid fa-signal text-hisdGold mr-2"></i>Status & Movement Validation</h3>
+                    <div class="space-y-3 text-xs">
+                        <div>
+                            <span class="font-bold text-slate-700 block mb-1">Status Options:</span>
+                            <div class="grid grid-cols-2 gap-1.5 font-semibold">
+                                <span class="p-1.5 rounded status-not-started text-center">Not Started</span>
+                                <span class="p-1.5 rounded status-on-track text-center">On Track</span>
+                                <span class="p-1.5 rounded status-at-risk text-center">At Risk</span>
+                                <span class="p-1.5 rounded status-off-pace text-center">Off Pace</span>
+                                <span class="p-1.5 rounded status-complete text-center col-span-2">Complete</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <span class="font-bold text-slate-700 block mb-1">Movement Options:</span>
+                            <div class="grid grid-cols-2 gap-1.5 font-semibold">
+                                <span class="p-1.5 rounded bg-emerald-100 text-emerald-800 text-center">Improving</span>
+                                <span class="p-1.5 rounded bg-slate-100 text-slate-700 text-center">Maintaining</span>
+                                <span class="p-1.5 rounded bg-amber-100 text-amber-800 text-center">No Movement</span>
+                                <span class="p-1.5 rounded bg-red-100 text-red-800 text-center">Off Pace</span>
+                                <span class="p-1.5 rounded bg-slate-200 text-slate-600 text-center col-span-2">Not Yet Measured</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Departments Directory List -->
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <h3 class="text-sm font-bold text-hisdNavy mb-2 pb-2 border-b border-slate-100"><i class="fa-solid fa-sitemap text-hisdGold mr-2"></i>Active Teams List</h3>
+                    <div class="max-h-64 overflow-y-auto text-xs space-y-1 text-slate-600 pr-1 font-mono" id="legendTeamList">
+                        <!-- Dynamic list -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 8: START GUIDE                         -->
+        <!-- ========================================== -->
+        <div id="view_Start_Guide" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <h2 class="text-xl font-extrabold text-hisdNavy mb-2">HISD CCDA Metric Tracker — Executive Start Guide</h2>
+                <p class="text-sm text-slate-600 mb-6">Condensed executive user guide for departmental metric logging and leadership monitoring.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                        <div class="w-8 h-8 bg-hisdNavy text-hisdGold font-bold rounded-lg flex items-center justify-center mb-3">1</div>
+                        <h3 class="font-bold text-hisdNavy text-sm mb-1">Weekly Source of Truth</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Department owners update the <span class="font-semibold text-hisdNavy">Weekly_Report_Log</span> every Friday by 3:00 PM. No duplicate monthly entries are required—monthly progress auto-calculates from weekly data.
+                        </p>
+                    </div>
+
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                        <div class="w-8 h-8 bg-hisdNavy text-hisdGold font-bold rounded-lg flex items-center justify-center mb-3">2</div>
+                        <h3 class="font-bold text-hisdNavy text-sm mb-1">Monthly Benchmarks (June 2026 – June 2027)</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Every metric features explicit June 2026 through June 2027 monthly benchmarks inside individual <span class="font-semibold text-hisdNavy">Team Tabs</span> alongside annual targets to guarantee steady backwards planning.
+                        </p>
+                    </div>
+
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                        <div class="w-8 h-8 bg-hisdNavy text-hisdGold font-bold rounded-lg flex items-center justify-center mb-3">3</div>
+                        <h3 class="font-bold text-hisdNavy text-sm mb-1">DC Dashboard Reviews</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Executive Directors and the Deputy Chief review the <span class="font-semibold text-hisdNavy">DC_Dashboard</span> in under 30 seconds to spot Metrics Off Pace, review root causes, and deploy targeted leadership support.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mt-8 p-5 bg-amber-50 rounded-xl border border-amber-200">
+                    <h3 class="font-bold text-amber-900 text-sm flex items-center gap-2 mb-2">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Automated 1-Click Tab Creation
+                    </h3>
+                    <p class="text-xs text-amber-800 leading-relaxed">
+                        To add a new team tab without manually updating formulas or validation rules, use the <strong>+ Add Team Tab</strong> button at the top of the tracker or the <strong>HISD Tracker > Add New Team Tab</strong> menu in Google Sheets. All registration steps execute automatically.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 9: DYNAMIC TEAM TAB VIEW              -->
+        <!-- ========================================== -->
+        <div id="view_Team_Tab" class="tab-content hidden space-y-4">
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+                <div>
+                    <h2 class="text-lg font-bold text-hisdNavy" id="teamTabTitle">Team View: Science Secondary</h2>
+                    <p class="text-xs text-slate-500">Department team tab structure with individual metrics and June 2026 – June 2027 monthly benchmarks.</p>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span class="text-xs font-semibold bg-slate-100 px-3 py-1.5 rounded-md border" id="teamTabManager">Manager: Zumberge, Paige</span>
+                    <button onclick="openAddMetricModal()" class="bg-hisdNavy hover:bg-hisdBlue text-white text-xs font-bold px-3 py-1.5 rounded-md transition flex items-center space-x-1">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Add Metric to Team</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Team Metrics Benchmark Table -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left border-collapse" id="teamMetricsTable">
+                        <thead class="bg-hisdNavy text-white font-semibold">
+                            <tr>
+                                <th class="p-2.5 border-r border-hisdBlue">Metric Name & Definition</th>
+                                <th class="p-2.5 border-r border-hisdBlue">Data Source / Evidence</th>
+                                <th class="p-2.5 border-r border-hisdBlue text-right">Annual Target</th>
+                                <th class="p-2 border-r border-hisdBlue text-center">Jun '26</th>
+                                <th class="p-2 border-r border-hisdBlue text-center">Jul '26</th>
+                                <th class="p-2 border-r border-hisdBlue text-center">Aug '26</th>
+                                <th class="p-2 border-r border-hisdBlue text-center">Sep '26</th>
+                                <th class="p-2 border-r border-hisdBlue text-center">Oct '26</th>
+                                <th class="p-2 border-r border-hisdBlue text-center">Nov '26</th>
+                                <th class="p-2 border-r border-hisdBlue text-center">Dec '26</th>
+                                <th class="p-2 border-r border-hisdBlue text-center">Jan '27</th>
+                                <th class="p-2 border-r border-hisdBlue text-center">Feb '27</th>
+                                <th class="p-2 border-r border-hisdBlue text-center">Mar '27</th>
+                                <th class="p-2 border-r border-hisdBlue text-center">Apr '27</th>
+                                <th class="p-2 border-r border-hisdBlue text-center">May '27</th>
+                                <th class="p-2 border-r border-hisdBlue text-center">Jun '27</th>
+                                <th class="p-2.5 border-r border-hisdBlue">Internal Deadline</th>
+                                <th class="p-2.5 border-r border-hisdBlue">Owner</th>
+                                <th class="p-2.5">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 font-medium" id="teamMetricsTableBody">
+                            <!-- Populated via JS dynamically per selected team -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- AUTOMATED NEW TEAM TAB CREATION MODAL -->
+    <div id="newTeamModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full flex flex-col overflow-hidden">
+            <div class="p-4 bg-hisdNavy text-white flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-folder-plus text-hisdGold"></i>
+                    <h3 class="font-bold text-base">Automated Team Tab Creation</h3>
+                </div>
+                <button onclick="closeNewTeamModal()" class="text-slate-300 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="newTeamForm" onsubmit="handleNewTeamSubmit(event)" class="p-5 space-y-4 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">New Team Name (Tab Title)</label>
+                    <input type="text" id="newTeamName" placeholder="e.g. Science_Primary or RLA_Elementary" required class="w-full border border-slate-300 rounded p-2 focus:ring-2 focus:ring-hisdNavy">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Department / Division</label>
+                    <input type="text" id="newTeamDept" placeholder="e.g. Science Division" required class="w-full border border-slate-300 rounded p-2 focus:ring-2 focus:ring-hisdNavy">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Assigned Manager / Executive Director</label>
+                    <select id="newTeamMgr" required class="w-full border border-slate-300 rounded p-2 focus:ring-2 focus:ring-hisdNavy font-semibold">
+                        <option value="CastilloGuajardo, Elizabeth E">CastilloGuajardo, Elizabeth E</option>
+                        <option value="Frasher Fox, Tracy">Frasher Fox, Tracy</option>
+                        <option value="Zumberge, Paige">Zumberge, Paige</option>
+                        <option value="Pettite, Jennifer">Pettite, Jennifer</option>
+                        <option value="Jamison, Alix E">Jamison, Alix E</option>
+                        <option value="Hopkins, Candace C">Hopkins, Candace C</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Director Lead Owner</label>
+                    <input type="text" id="newTeamLead" placeholder="e.g. Dr. M. Torres" required class="w-full border border-slate-300 rounded p-2 focus:ring-2 focus:ring-hisdNavy">
+                </div>
+
+                <div class="p-3 bg-emerald-50 text-emerald-800 rounded border border-emerald-200 text-[11px]">
+                    <i class="fa-solid fa-check-circle mr-1"></i> Submitting will clone the template, register the team in <code>Team_Index</code>, update dropdown options, and sync with executive dashboards automatically.
+                </div>
+
+                <div class="pt-3 border-t flex justify-end space-x-2">
+                    <button type="button" onclick="closeNewTeamModal()" class="px-4 py-2 bg-slate-200 text-slate-700 font-semibold rounded">Cancel</button>
+                    <button type="submit" class="px-5 py-2 bg-hisdNavy text-white font-bold rounded hover:bg-hisdBlue shadow">Create & Register Team Tab</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADD METRIC TO TEAM MODAL -->
+    <div id="addMetricModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full flex flex-col overflow-hidden">
+            <div class="p-4 bg-hisdNavy text-white flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-plus-circle text-hisdGold"></i>
+                    <h3 class="font-bold text-base" id="addMetricModalTitle">Add Metric to Team</h3>
+                </div>
+                <button onclick="closeAddMetricModal()" class="text-slate-300 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="addMetricForm" onsubmit="handleAddMetricSubmit(event)" class="p-5 space-y-4 text-xs max-h-[80vh] overflow-y-auto">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Metric Name & Description</label>
+                    <input type="text" id="mName" placeholder="e.g. M2: Lab Safety Audits" required class="w-full border border-slate-300 rounded p-2">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Data Source / Evidence</label>
+                    <input type="text" id="mSource" placeholder="e.g. Safety Audit Logs" required class="w-full border border-slate-300 rounded p-2">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Annual Target Goal</label>
+                        <input type="text" id="mTarget" placeholder="e.g. 100%" required class="w-full border border-slate-300 rounded p-2">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Internal Deadline</label>
+                        <input type="date" id="mDeadline" required class="w-full border border-slate-300 rounded p-2">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Metric Owner Lead</label>
+                        <input type="text" id="mOwner" placeholder="e.g. Dr. Arispe" required class="w-full border border-slate-300 rounded p-2">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Initial Status</label>
+                        <select id="mStatus" required class="w-full border border-slate-300 rounded p-2 font-bold">
+                            <option value="On Track">On Track</option>
+                            <option value="Off Pace">Off Pace</option>
+                            <option value="At Risk">At Risk</option>
+                            <option value="Complete">Complete</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t flex justify-end space-x-2">
+                    <button type="button" onclick="closeAddMetricModal()" class="px-4 py-2 bg-slate-200 text-slate-700 font-semibold rounded">Cancel</button>
+                    <button type="submit" class="px-5 py-2 bg-hisdNavy text-white font-bold rounded hover:bg-hisdBlue shadow">Save Metric</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- LIVE DATA LOGGING MODAL -->
+    <div id="entryModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-2xl w-full flex flex-col max-h-[90vh] overflow-hidden">
+            <div class="p-4 bg-hisdNavy text-white flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-plus-circle text-hisdGold"></i>
+                    <h3 class="font-bold text-base">Submit Department Weekly Metric Update</h3>
+                </div>
+                <button onclick="closeEntryModal()" class="text-slate-300 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="metricForm" onsubmit="handleFormSubmit(event)" class="p-5 overflow-y-auto space-y-4 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Week Start Date</label>
+                        <input type="date" id="inputWk" required class="w-full border border-slate-300 rounded p-2 focus:ring-2 focus:ring-hisdNavy">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Select Department / Team</label>
+                        <select id="inputTeam" required class="w-full border border-slate-300 rounded p-2 focus:ring-2 focus:ring-hisdNavy" onchange="updateFormManager()">
+                            <!-- Populated via JS -->
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block font-bold text-slate-700 mb-1">Metric Name & Description</label>
+                        <input type="text" id="inputMetric" placeholder="e.g. M1: Physics Lab Manual Distribution" required class="w-full border border-slate-300 rounded p-2 focus:ring-2 focus:ring-hisdNavy">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Assigned Executive Director / Manager</label>
+                        <input type="text" id="inputMgr" readonly class="w-full border border-slate-200 bg-slate-100 rounded p-2 font-semibold text-slate-700">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Metric Owner Lead</label>
+                        <input type="text" id="inputOwner" placeholder="e.g. Dr. Arispe" required class="w-full border border-slate-300 rounded p-2 focus:ring-2 focus:ring-hisdNavy">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Monthly Target Goal</label>
+                        <input type="text" id="inputGoal" placeholder="e.g. 100%" required class="w-full border border-slate-300 rounded p-2">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Current Value</label>
+                        <input type="text" id="inputVal" placeholder="e.g. 65%" required class="w-full border border-slate-300 rounded p-2">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Progress Percentage (%)</label>
+                        <input type="number" min="0" max="100" id="inputPct" placeholder="65" required class="w-full border border-slate-300 rounded p-2">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Current Status</label>
+                        <select id="inputStatus" required class="w-full border border-slate-300 rounded p-2 font-bold">
+                            <option value="On Track">On Track</option>
+                            <option value="Off Pace">Off Pace</option>
+                            <option value="At Risk">At Risk</option>
+                            <option value="Complete">Complete</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block font-bold text-slate-700 mb-1">Root Cause (Mandatory if Off Pace / At Risk)</label>
+                        <textarea id="inputCause" rows="2" placeholder="Describe delay factors..." class="w-full border border-slate-300 rounded p-2"></textarea>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block font-bold text-slate-700 mb-1">Corrective Action / Solution</label>
+                        <textarea id="inputSoln" rows="2" placeholder="Describe corrective actions..." class="w-full border border-slate-300 rounded p-2"></textarea>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block font-bold text-slate-700 mb-1">Support Escalation Needed</label>
+                        <select id="inputSupp" class="w-full border border-slate-300 rounded p-2">
+                            <option value="None">None (On Track)</option>
+                            <option value="Director Intervention">Director Intervention Needed</option>
+                            <option value="Executive Director Intervention">Executive Director Intervention Needed</option>
+                            <option value="Deputy Chief Escalation">Deputy Chief Escalation Required</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t flex justify-end space-x-2">
+                    <button type="button" onclick="closeEntryModal()" class="px-4 py-2 bg-slate-200 text-slate-700 font-semibold rounded">Cancel</button>
+                    <button type="submit" class="px-5 py-2 bg-hisdNavy text-white font-bold rounded hover:bg-hisdBlue shadow">Submit Log Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- GOOGLE APPS SCRIPT CODE MODAL -->
+    <div id="scriptModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-3xl w-full flex flex-col max-h-[85vh] overflow-hidden">
+            <div class="p-4 bg-hisdNavy text-white flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-code text-hisdGold"></i>
+                    <h3 class="font-bold text-base">Google Apps Script Live Automated Builder</h3>
+                </div>
+                <button onclick="closeScriptModal()" class="text-slate-300 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-4 bg-slate-50 text-xs text-slate-600 border-b">
+                <p class="font-semibold text-slate-800 mb-1">How to deploy in Google Sheets in 30 seconds:</p>
+                <ol class="list-decimal list-inside space-y-1">
+                    <li>Open a blank Google Sheet in Google Drive.</li>
+                    <li>Click <span class="font-bold">Extensions &gt; Apps Script</span>.</li>
+                    <li>Paste the script below into <code class="bg-slate-200 px-1 py-0.5 rounded">Code.gs</code> and click <span class="font-bold">Run</span>!</li>
+                    <li>Reload Google Sheets—you will now see an <span class="font-bold">HISD Tracker</span> menu at the top for 1-click team tab creation!</li>
+                </ol>
+            </div>
+            <div class="p-4 overflow-y-auto font-mono text-[11px] bg-slate-900 text-slate-200" id="scriptCodeBlock">
+                <!-- Apps script injected via JS -->
+            </div>
+            <div class="p-3 bg-white border-t flex justify-end space-x-2">
+                <button onclick="copyScriptCode()" class="bg-hisdGold hover:bg-yellow-500 text-hisdNavy font-bold text-xs px-4 py-2 rounded-md transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-copy"></i>
+                    <span id="copyBtnText">Copy Apps Script Code</span>
+                </button>
+                <button onclick="closeScriptModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold text-xs px-4 py-2 rounded-md">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        const DEFAULT_TABS = [
+            { id: 'DC_Dashboard', label: 'DC_Dashboard', icon: 'fa-chart-line', isFixed: true },
+            { id: 'Team_Index', label: 'Team_Index', icon: 'fa-list-check', isFixed: true },
+            { id: 'Weekly_Report_Log', label: 'Weekly_Report_Log', icon: 'fa-table', isFixed: true },
+            { id: 'Monthly_By_Team', label: 'Monthly_By_Team', icon: 'fa-calendar-week', isFixed: true },
+            { id: 'Monthly_By_Metric', label: 'Monthly_By_Metric', icon: 'fa-cubes', isFixed: true },
+            { id: 'HISD_Calendar_2026_2027', label: 'HISD_Calendar_2026_2027', icon: 'fa-calendar-days', isFixed: true },
+            { id: 'Dropdowns_Legend', label: 'Dropdowns_Legend', icon: 'fa-tags', isFixed: true },
+            { id: 'Start_Guide', label: 'Start_Guide', icon: 'fa-book-open', isFixed: true },
+            { id: 'Team_Tab_Science_Secondary', label: 'Science Secondary', icon: 'fa-folder', teamName: 'Science Secondary' },
+            { id: 'Team_Tab_Fine_Arts_Theater', label: 'Fine Arts Theater', icon: 'fa-folder', teamName: 'Fine Arts Theater' }
+        ];
+
+        const DEFAULT_TEAMS = [
+            { name: 'Science Secondary', dept: 'Science Secondary', mgr: 'Zumberge, Paige', lead: 'Dr. Arispe', wkComp: 92, mthProg: 78, overall: 81, offPace: 1, support: 1, status: 'Off Pace' },
+            { name: 'Fine Arts Theater', dept: 'Fine Arts / Theater', mgr: 'Jamison, Alix E', lead: 'R. Clark', wkComp: 90, mthProg: 82, overall: 84, offPace: 1, support: 1, status: 'At Risk' },
+            { name: 'Data Quality', dept: 'Assessment Data Quality', mgr: 'Pettite, Jennifer', lead: 'H. Nguyen', wkComp: 94, mthProg: 75, overall: 79, offPace: 1, support: 1, status: 'Off Pace' },
+            { name: 'Math Elementary', dept: 'Math Elementary', mgr: 'CastilloGuajardo, Elizabeth E', lead: 'M. Vance', wkComp: 100, mthProg: 95, overall: 96, offPace: 0, support: 0, status: 'On Track' },
+            { name: 'RLA Secondary', dept: 'RLA Secondary', mgr: 'Frasher Fox, Tracy', lead: 'S. Jenkins', wkComp: 95, mthProg: 88, overall: 90, offPace: 0, support: 0, status: 'On Track' },
+            { name: 'PD Deliverables', dept: 'PD/PLC', mgr: 'Hopkins, Candace C', lead: 'L. Gomez', wkComp: 98, mthProg: 92, overall: 93, offPace: 0, support: 0, status: 'On Track' }
+        ];
+
+        const DEFAULT_WEEKLY_LOGS = [
+            { wk: '2026-09-07', team: 'Science Secondary', metric: 'M1: Physics Lab Manual Distribution', mgr: 'Zumberge, Paige', goal: '100%', val: '40%', pct: 40, status: 'Off Pace', move: 'Off Pace', cause: 'Vendor print delay impacting internal deadline', soln: 'ED Escalation for vendor rush printing', owner: 'Dr. Arispe', supp: 'ED Intervention Needed', sub: 'Yes' },
+            { wk: '2026-09-07', team: 'Fine Arts Theater', metric: 'M2: Stage Production Kits', mgr: 'Jamison, Alix E', goal: '100%', val: '65%', pct: 65, status: 'At Risk', move: 'No Movement', cause: 'Safety spec approval alignment with procurement', soln: 'Joint procurement safety review call', owner: 'R. Clark', supp: 'Cross-Team Support', sub: 'Yes' },
+            { wk: '2026-09-07', team: 'Data Quality', metric: 'M1: Assessment Scan Upload Sync', mgr: 'Pettite, Jennifer', goal: '100%', val: '50%', pct: 50, status: 'Off Pace', move: 'Off Pace', cause: 'API sync intermittent during scan peak', soln: 'Data Support ticket logged with IT', owner: 'H. Nguyen', supp: 'Data Support Needed', sub: 'Yes' },
+            { wk: '2026-09-07', team: 'Math Elementary', metric: 'M1: K-5 Math Exemplar Uploads', mgr: 'CastilloGuajardo, Elizabeth E', goal: '100%', val: '95%', pct: 95, status: 'On Track', move: 'Improving', cause: 'None', soln: 'None required', owner: 'M. Vance', supp: 'None', sub: 'Yes' }
+        ];
+
+        const DEFAULT_TEAM_METRICS = {
+            'Science Secondary': [
+                { name: 'M1: Physics Lab Manual Distribution', source: 'Warehouse Receipts', target: '100% Labs', mJun26: '5%', mJul26: '10%', mAug26: '20%', mSep26: '40%', mOct26: '60%', mNov26: '80%', mDec26: '100%', mJan27: '-', mFeb27: '-', mMar27: '-', mApr27: '-', mMay27: '-', mJun27: '-', deadline: '2026-09-25', owner: 'Dr. Arispe', status: 'Off Pace' },
+                { name: 'M2: Chemistry Safety Equipment Check', source: 'Campus Audit Logs', target: '100% High Schools', mJun26: '10%', mJul26: '30%', mAug26: '60%', mSep26: '85%', mOct26: '100%', mNov26: '-', mDec26: '-', mJan27: '-', mFeb27: '-', mMar27: '-', mApr27: '-', mMay27: '-', mJun27: '-', deadline: '2026-10-15', owner: 'Dr. Arispe', status: 'On Track' }
+            ],
+            'Fine Arts Theater': [
+                { name: 'M1: Stage Production Kits Delivery', source: 'Procurement Records', target: '100% Middle Schools', mJun26: '10%', mJul26: '25%', mAug26: '45%', mSep26: '65%', mOct26: '80%', mNov26: '100%', mDec26: '-', mJan27: '-', mFeb27: '-', mMar27: '-', mApr27: '-', mMay27: '-', mJun27: '-', deadline: '2026-11-01', owner: 'R. Clark', status: 'At Risk' }
+            ]
+        };
+
+        let tabs = [];
+        let teamData = [];
+        let weeklyLogData = [];
+        let teamMetricsData = {};
+        let currentSelectedTeamName = 'Science Secondary';
+
+        function initData() {
+            try {
+                const sTabs = localStorage.getItem('hisd_tabs');
+                const sTeams = localStorage.getItem('hisd_teams');
+                const sLogs = localStorage.getItem('hisd_logs');
+                const sMetrics = localStorage.getItem('hisd_metrics');
+
+                tabs = sTabs ? JSON.parse(sTabs) : [...DEFAULT_TABS];
+                teamData = sTeams ? JSON.parse(sTeams) : [...DEFAULT_TEAMS];
+                weeklyLogData = sLogs ? JSON.parse(sLogs) : [...DEFAULT_WEEKLY_LOGS];
+                teamMetricsData = sMetrics ? JSON.parse(sMetrics) : JSON.parse(JSON.stringify(DEFAULT_TEAM_METRICS));
+            } catch (e) {
+                tabs = [...DEFAULT_TABS];
+                teamData = [...DEFAULT_TEAMS];
+                weeklyLogData = [...DEFAULT_WEEKLY_LOGS];
+                teamMetricsData = JSON.parse(JSON.stringify(DEFAULT_TEAM_METRICS));
+            }
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem('hisd_tabs', JSON.stringify(tabs));
+                localStorage.setItem('hisd_teams', JSON.stringify(teamData));
+                localStorage.setItem('hisd_logs', JSON.stringify(weeklyLogData));
+                localStorage.setItem('hisd_metrics', JSON.stringify(teamMetricsData));
+            } catch (e) {
+                console.warn('LocalStorage save fallback', e);
+            }
+        }
+
+        function resetToDefaults() {
+            localStorage.clear();
+            initData();
+            renderTabBar();
+            populateTeamFormOptions();
+            refreshDashboardAndTables();
+            switchTab('DC_Dashboard');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initData();
+            renderTabBar();
+            populateTeamFormOptions();
+            refreshDashboardAndTables();
+            generateAppsScriptCode();
+            switchTab('DC_Dashboard');
+        });
+
+        function renderTabBar() {
+            const bar = document.getElementById('tabBar');
+            bar.innerHTML = tabs.map(t => {
+                const label = t.label;
+                const isTeamTab = t.id.startsWith('Team_Tab_');
+                return `
+                    <button onclick="switchTab('${t.id}')" id="tab_btn_${t.id}" class="px-3 py-2 rounded-t-md font-medium flex items-center space-x-1.5 whitespace-nowrap transition hover:bg-slate-700 hover:text-white">
+                        <i class="fa-solid ${t.icon} text-[11px]"></i>
+                        <span>${label}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('#tabBar button').forEach(el => el.classList.remove('tab-active'));
+            
+            const targetBtn = document.getElementById(`tab_btn_${tabId}`);
+            if (targetBtn) targetBtn.classList.add('tab-active');
+
+            if (tabId.startsWith('Team_Tab_')) {
+                const tabObj = tabs.find(t => t.id === tabId);
+                const tName = tabObj ? (tabObj.teamName || tabObj.label) : 'Science Secondary';
+                currentSelectedTeamName = tName;
+                renderTeamDetailView(tName);
+                document.getElementById('view_Team_Tab').classList.remove('hidden');
+                return;
+            }
+
+            const targetView = document.getElementById(`view_${tabId}`);
+            if (targetView) targetView.classList.remove('hidden');
+        }
+
+        function getMgrBadgeClass(mgr) {
+            if (!mgr) return 'bg-slate-100 text-slate-400 border border-slate-200';
+            if (mgr.includes('CastilloGuajardo')) return 'mgr-castillo';
+            if (mgr.includes('Frasher Fox')) return 'mgr-fox';
+            if (mgr.includes('Zumberge')) return 'mgr-zumberge';
+            if (mgr.includes('Pettite')) return 'mgr-pettite';
+            if (mgr.includes('Jamison')) return 'mgr-jamison';
+            if (mgr.includes('Hopkins')) return 'mgr-hopkins';
+            return 'bg-slate-100 text-slate-700';
+        }
+
+        function getStatusBadgeClass(status) {
+            if (status === 'On Track') return 'status-on-track';
+            if (status === 'Off Pace') return 'status-off-pace';
+            if (status === 'At Risk') return 'status-at-risk';
+            if (status === 'Complete') return 'status-complete';
+            return 'status-not-started';
+        }
+
+        function refreshDashboardAndTables() {
+            saveData();
+            const offPaceItems = weeklyLogData.filter(d => d.status === 'Off Pace');
+            const atRiskItems = weeklyLogData.filter(d => d.status === 'At Risk');
+            const supportItems = weeklyLogData.filter(d => d.supp !== 'None');
+
+            // Recalculate Dept Completion Average
+            const totalPct = weeklyLogData.reduce((acc, curr) => acc + (curr.pct || 0), 0);
+            const avgPct = weeklyLogData.length > 0 ? (totalPct / weeklyLogData.length).toFixed(1) : '84.2';
+
+            document.getElementById('kpiDeptCompletion').textContent = `${avgPct}%`;
+            document.getElementById('kpiDeptCompletionBar').style.width = `${avgPct}%`;
+            document.getElementById('kpiOffPaceCount').textContent = offPaceItems.length;
+            document.getElementById('kpiSupportCount').textContent = supportItems.length;
+            document.getElementById('kpiReportingRatio').textContent = `${teamData.length} / ${teamData.length} Teams`;
+
+            // Render Pressing Risks
+            const riskContainer = document.getElementById('executiveRiskContainer');
+            const urgentList = [...offPaceItems, ...atRiskItems];
+            if (urgentList.length === 0) {
+                riskContainer.innerHTML = `<div class="p-4 bg-emerald-50 text-emerald-800 rounded-lg text-xs font-semibold text-center"><i class="fa-solid fa-circle-check mr-2"></i> All logged department metrics are currently On Track!</div>`;
+            } else {
+                riskContainer.innerHTML = urgentList.map((r, idx) => `
+                    <div class="p-3 ${r.status==='Off Pace'?'bg-red-50 border-red-100':'bg-amber-50 border-amber-100'} rounded-lg border flex flex-col md:flex-row md:items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-bold ${r.status==='Off Pace'?'text-red-800':'text-amber-800'} uppercase tracking-wide">${r.team} • ${r.metric}</span>
+                            <p class="text-xs text-slate-700 mt-0.5"><span class="font-semibold">Root Cause:</span> ${r.cause}</p>
+                        </div>
+                        <div class="text-right shrink-0 flex items-center gap-2">
+                            <span class="inline-block text-[11px] ${r.status==='Off Pace'?'bg-red-200 text-red-900':'bg-amber-200 text-amber-900'} font-bold px-2 py-1 rounded">${r.supp}</span>
+                            <button onclick="resolveRisk(${idx})" class="text-xs bg-white border border-slate-300 hover:bg-slate-100 px-2 py-1 rounded font-bold transition">Acknowledge</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Render Manager Breakdown
+            const managers = [
+                { name: 'CastilloGuajardo, Elizabeth E', dept: 'Math & Dual Language Divisions', style: 'mgr-castillo' },
+                { name: 'Frasher Fox, Tracy', dept: 'RLA & Early Childhood Divisions', style: 'mgr-fox' },
+                { name: 'Zumberge, Paige', dept: 'Science & Future 2 Divisions', style: 'mgr-zumberge' },
+                { name: 'Pettite, Jennifer', dept: 'Assessment & Data Quality', style: 'mgr-pettite' },
+                { name: 'Jamison, Alix E', dept: 'Fine Arts & Counseling', style: 'mgr-jamison' },
+                { name: 'Hopkins, Candace C', dept: 'PD, SPED & Discipline', style: 'mgr-hopkins' }
+            ];
+
+            const mgrContainer = document.getElementById('managerPortfolioContainer');
+            mgrContainer.innerHTML = managers.map(m => {
+                const mOffPace = weeklyLogData.filter(d => d.mgr && d.mgr.includes(m.name.split(',')[0]) && d.status === 'Off Pace').length;
+                return `
+                    <div class="p-2.5 rounded-lg border flex items-center justify-between ${m.style}">
+                        <div>
+                            <div class="text-xs font-bold">${m.name}</div>
+                            <div class="text-[10px]">${m.dept}</div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs font-extrabold">100% Wk</span> • <span class="text-xs ${mOffPace > 0 ? 'text-red-700 font-extrabold' : 'text-emerald-800 font-bold'}">${mOffPace} Off Pace</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            renderTeamIndex();
+            renderWeeklyLog();
+            renderMonthlyByTeam();
+            renderMonthlyByMetric();
+            renderCalendar();
+            renderLegendTeamList();
+        }
+
+        function resolveRisk(idx) {
+            weeklyLogData[idx].status = 'On Track';
+            weeklyLogData[idx].supp = 'None';
+            refreshDashboardAndTables();
+        }
+
+        function openTeamTabByName(teamName) {
+            const tabId = 'Team_Tab_' + teamName.replace(/[^a-zA-Z0-9]/g, '_');
+            const existing = tabs.find(t => t.id === tabId);
+            if (!existing) {
+                tabs.push({ id: tabId, label: teamName, icon: 'fa-folder', teamName: teamName });
+                renderTabBar();
+            }
+            switchTab(tabId);
+        }
+
+        function renderTeamIndex() {
+            const tbody = document.querySelector('#teamIndexTable tbody');
+            tbody.innerHTML = teamData.map(t => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="p-3 font-bold text-hisdNavy cursor-pointer hover:underline" onclick="openTeamTabByName('${t.name}')">${t.name}</td>
+                    <td class="p-3 text-slate-600">${t.dept}</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${getMgrBadgeClass(t.mgr)}">${t.mgr}</span></td>
+                    <td class="p-3 text-slate-700 font-semibold">${t.lead}</td>
+                    <td class="p-3 text-center font-bold text-slate-800">${t.wkComp}%</td>
+                    <td class="p-3 text-center font-bold text-blue-700">${t.mthProg}%</td>
+                    <td class="p-3 text-center font-bold text-hisdNavy">${t.overall}%</td>
+                    <td class="p-3 text-center font-bold ${t.offPace > 0 ? 'text-red-600' : 'text-slate-400'}">${t.offPace}</td>
+                    <td class="p-3 text-center font-bold ${t.support > 0 ? 'text-amber-600' : 'text-slate-400'}">${t.support}</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] ${getStatusBadgeClass(t.status)}">${t.status}</span></td>
+                    <td class="p-3 text-center">
+                        <button onclick="openTeamTabByName('${t.name}')" class="bg-hisdNavy hover:bg-hisdBlue text-white text-[10px] font-bold px-2 py-1 rounded">View Tab</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderTeamDetailView(teamName) {
+            document.getElementById('teamTabTitle').textContent = `Team View: ${teamName}`;
+            const team = teamData.find(t => t.name === teamName);
+            document.getElementById('teamTabManager').textContent = `Manager: ${team ? team.mgr : 'Unassigned'}`;
+
+            const mList = teamMetricsData[teamName] || [
+                { name: 'M1: Benchmark Implementation', source: 'Department Portal', target: '100%', mJun26: '10%', mJul26: '25%', mAug26: '50%', mSep26: '75%', mOct26: '100%', mNov26: '-', mDec26: '-', mJan27: '-', mFeb27: '-', mMar27: '-', mApr27: '-', mMay27: '-', mJun27: '-', deadline: '2026-10-31', owner: team ? team.lead : 'Owner', status: 'On Track' }
+            ];
+
+            const tbody = document.getElementById('teamMetricsTableBody');
+            tbody.innerHTML = mList.map(m => `
+                <tr>
+                    <td class="p-2.5 border-r font-bold text-hisdNavy">${m.name}</td>
+                    <td class="p-2.5 border-r text-slate-600">${m.source || 'Report'}</td>
+                    <td class="p-2.5 border-r text-right font-semibold">${m.target || '100%'}</td>
+                    <td class="p-2 text-center border-r font-semibold">${m.mJun26 || '-'}</td>
+                    <td class="p-2 text-center border-r font-semibold">${m.mJul26 || '-'}</td>
+                    <td class="p-2 text-center border-r font-semibold">${m.mAug26 || '-'}</td>
+                    <td class="p-2 text-center border-r font-semibold bg-amber-50 text-amber-800">${m.mSep26 || '-'}</td>
+                    <td class="p-2 text-center border-r font-semibold">${m.mOct26 || '-'}</td>
+                    <td class="p-2 text-center border-r font-semibold">${m.mNov26 || '-'}</td>
+                    <td class="p-2 text-center border-r font-semibold">${m.mDec26 || '-'}</td>
+                    <td class="p-2 text-center border-r font-semibold">${m.mJan27 || '-'}</td>
+                    <td class="p-2 text-center border-r font-semibold">${m.mFeb27 || '-'}</td>
+                    <td class="p-2 text-center border-r font-semibold">${m.mMar27 || '-'}</td>
+                    <td class="p-2 text-center border-r font-semibold">${m.mApr27 || '-'}</td>
+                    <td class="p-2 text-center border-r font-semibold">${m.mMay27 || '-'}</td>
+                    <td class="p-2 text-center border-r font-semibold">${m.mJun27 || '-'}</td>
+                    <td class="p-2.5 border-r text-slate-700 font-bold">${m.deadline || '2026-10-01'}</td>
+                    <td class="p-2.5 border-r font-medium">${m.owner || 'Owner'}</td>
+                    <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] ${getStatusBadgeClass(m.status)}">${m.status}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function renderWeeklyLog() {
+            const tbody = document.querySelector('#weeklyLogTable tbody');
+            tbody.innerHTML = weeklyLogData.map(r => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-2.5 border-r font-mono font-semibold">${r.wk}</td>
+                    <td class="p-2.5 border-r font-bold text-hisdNavy">${r.team}</td>
+                    <td class="p-2.5 border-r text-slate-800 font-medium">${r.metric}</td>
+                    <td class="p-2.5 border-r"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${getMgrBadgeClass(r.mgr)}">${r.mgr}</span></td>
+                    <td class="p-2.5 border-r text-right font-mono">${r.goal}</td>
+                    <td class="p-2.5 border-r text-right font-mono font-bold">${r.val}</td>
+                    <td class="p-2.5 border-r text-center font-bold ${r.pct < 70 ? 'text-red-600' : 'text-emerald-600'}">${r.pct}%</td>
+                    <td class="p-2.5 border-r"><span class="px-2 py-0.5 rounded text-[10px] ${getStatusBadgeClass(r.status)}">${r.status}</span></td>
+                    <td class="p-2.5 border-r font-semibold ${r.move==='Off Pace'?'text-red-600':'text-emerald-600'}">${r.move}</td>
+                    <td class="p-2.5 border-r text-slate-600 max-w-xs truncate">${r.cause}</td>
+                    <td class="p-2.5 border-r text-slate-600 max-w-xs truncate">${r.soln}</td>
+                    <td class="p-2.5 border-r font-medium text-slate-700">${r.owner}</td>
+                    <td class="p-2.5 border-r font-semibold text-amber-700">${r.supp}</td>
+                    <td class="p-2.5 text-center font-bold text-emerald-600">${r.sub}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderMonthlyByTeam() {
+            const tbody = document.getElementById('monthlyByTeamBody');
+            tbody.innerHTML = teamData.map(t => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3 border-r font-bold text-hisdNavy">${t.name}</td>
+                    <td class="p-3 border-r text-slate-600">${t.dept}</td>
+                    <td class="p-3 border-r"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${getMgrBadgeClass(t.mgr)}">${t.mgr}</span></td>
+                    <td class="p-3 border-r text-center font-black bg-amber-50 text-amber-800">${t.mthProg}%</td>
+                    <td class="p-3 border-r text-center font-black ${t.offPace>0?'bg-red-50 text-red-700':'text-slate-400'}">${t.offPace}</td>
+                    <td class="p-3 border-r text-center font-black ${t.support>0?'bg-amber-100 text-amber-900':'text-slate-400'}">${t.support}</td>
+                    <td class="p-2 text-center border-r">100%</td>
+                    <td class="p-2 text-center border-r">98%</td>
+                    <td class="p-2 text-center border-r">94%</td>
+                    <td class="p-2 text-center border-r font-bold text-blue-700">${t.mthProg}%</td>
+                    <td class="p-2 text-center border-r text-slate-400">-</td>
+                    <td class="p-2 text-center border-r text-slate-400">-</td>
+                    <td class="p-2 text-center border-r text-slate-400">-</td>
+                    <td class="p-2 text-center border-r text-slate-400">-</td>
+                    <td class="p-2 text-center border-r text-slate-400">-</td>
+                    <td class="p-2 text-center border-r text-slate-400">-</td>
+                    <td class="p-2 text-center border-r text-slate-400">-</td>
+                    <td class="p-2 text-center border-r text-slate-400">-</td>
+                    <td class="p-2 text-center text-slate-400">-</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderMonthlyByMetric() {
+            const tbody = document.querySelector('#monthlyMetricTable tbody');
+            tbody.innerHTML = weeklyLogData.map(m => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3 font-bold text-hisdNavy">${m.team}</td>
+                    <td class="p-3 text-slate-800 font-medium">${m.metric}</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${getMgrBadgeClass(m.mgr)}">${m.mgr}</span></td>
+                    <td class="p-3 text-right font-mono">${m.goal}</td>
+                    <td class="p-3 text-right font-mono font-bold">${m.val}</td>
+                    <td class="p-3 text-center font-bold ${m.pct<70?'text-red-600':'text-emerald-600'}">${m.pct}%</td>
+                    <td class="p-3 font-semibold ${m.move==='Off Pace'?'text-red-600':'text-emerald-600'}">${m.move}</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] ${getStatusBadgeClass(m.status)}">${m.status}</span></td>
+                    <td class="p-3 font-bold ${m.status==='Off Pace'?'text-red-600':'text-emerald-600'}">${m.status==='Off Pace'?'YES (Off Pace)':'NO'}</td>
+                    <td class="p-3 font-semibold text-amber-700">${m.supp}</td>
+                    <td class="p-3 text-slate-700">${m.soln}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderCalendar() {
+            const tbody = document.getElementById('calendarTableBody');
+            const events = [
+                { date: '2026-06-12', period: 'Summer Prep', team: 'Curriculum', metric: 'June Summer Framework Lock', owner: 'R. Clark', status: 'On Track', supp: 'None' },
+                { date: '2026-09-15', period: 'Cycle 1', team: 'Science Secondary', metric: 'Physics Lab Manual Distribution', owner: 'Dr. Arispe', status: 'Off Pace', supp: 'ED Intervention' },
+                { date: '2026-09-25', period: 'Cycle 1', team: 'Assessment Data Quality', metric: 'MOY Scan Sync Completion', owner: 'H. Nguyen', status: 'Off Pace', supp: 'Data Support' }
+            ];
+            tbody.innerHTML = events.map(e => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3 font-mono font-bold text-hisdNavy">${e.date}</td>
+                    <td class="p-3 text-slate-600">${e.period}</td>
+                    <td class="p-3 font-semibold text-slate-800">${e.team}</td>
+                    <td class="p-3 font-medium text-slate-900">${e.metric}</td>
+                    <td class="p-3 text-slate-700">${e.owner}</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] ${getStatusBadgeClass(e.status)}">${e.status}</span></td>
+                    <td class="p-3 font-semibold text-amber-700">${e.supp}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderLegendTeamList() {
+            const container = document.getElementById('legendTeamList');
+            container.innerHTML = teamData.map(t => `<div class="p-1 bg-slate-50 rounded border border-slate-200">${t.name} (${t.dept})</div>`).join('');
+        }
+
+        function populateTeamFormOptions() {
+            const select = document.getElementById('inputTeam');
+            select.innerHTML = teamData.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
+            updateFormManager();
+        }
+
+        function updateFormManager() {
+            const selectedTeamName = document.getElementById('inputTeam').value;
+            const team = teamData.find(t => t.name === selectedTeamName);
+            if (team) {
+                document.getElementById('inputMgr').value = team.mgr;
+            }
+        }
+
+        function exportWeeklyLogToCSV() {
+            if (weeklyLogData.length === 0) return;
+            const headers = ["Week Start", "Team", "Metric Name", "Manager", "Monthly Target", "Current Value", "Progress Pct", "Status", "Movement", "Root Cause", "Solution", "Owner", "Support Needed"];
+            const csvRows = [headers.join(",")];
+
+            weeklyLogData.forEach(r => {
+                const row = [
+                    `"${r.wk}"`,
+                    `"${r.team}"`,
+                    `"${r.metric.replace(/"/g, '""')}"`,
+                    `"${r.mgr}"`,
+                    `"${r.goal}"`,
+                    `"${r.val}"`,
+                    `"${r.pct}%"`,
+                    `"${r.status}"`,
+                    `"${r.move}"`,
+                    `"${r.cause.replace(/"/g, '""')}"`,
+                    `"${r.soln.replace(/"/g, '""')}"`,
+                    `"${r.owner}"`,
+                    `"${r.supp}"`
+                ];
+                csvRows.push(row.join(","));
+            });
+
+            const csvString = csvRows.join("\n");
+            const blob = new Blob([csvString], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.setAttribute('href', url);
+            a.setAttribute('download', `HISD_CCDA_Weekly_Metric_Log_${new Date().toISOString().split('T')[0]}.csv`);
+            a.click();
+        }
+
+        function openNewTeamModal() {
+            document.getElementById('newTeamModal').classList.remove('hidden');
+        }
+
+        function closeNewTeamModal() {
+            document.getElementById('newTeamModal').classList.add('hidden');
+        }
+
+        function handleNewTeamSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('newTeamName').value.trim();
+            const dept = document.getElementById('newTeamDept').value.trim();
+            const mgr = document.getElementById('newTeamMgr').value;
+            const lead = document.getElementById('newTeamLead').value.trim();
+
+            const newTeamObj = {
+                name: name,
+                dept: dept,
+                mgr: mgr,
+                lead: lead,
+                wkComp: 100,
+                mthProg: 100,
+                overall: 100,
+                offPace: 0,
+                support: 0,
+                status: 'On Track'
+            };
+
+            teamData.push(newTeamObj);
+            
+            const tabId = 'Team_Tab_' + name.replace(/[^a-zA-Z0-9]/g, '_');
+            tabs.push({ id: tabId, label: name, icon: 'fa-folder', teamName: name });
+
+            closeNewTeamModal();
+            renderTabBar();
+            populateTeamFormOptions();
+            refreshDashboardAndTables();
+            switchTab(tabId);
+        }
+
+        function openAddMetricModal() {
+            document.getElementById('addMetricModalTitle').textContent = `Add Metric to ${currentSelectedTeamName}`;
+            document.getElementById('mDeadline').value = new Date().toISOString().split('T')[0];
+            document.getElementById('addMetricModal').classList.remove('hidden');
+        }
+
+        function closeAddMetricModal() {
+            document.getElementById('addMetricModal').classList.add('hidden');
+        }
+
+        function handleAddMetricSubmit(e) {
+            e.preventDefault();
+            const newM = {
+                name: document.getElementById('mName').value,
+                source: document.getElementById('mSource').value,
+                target: document.getElementById('mTarget').value,
+                mJun26: '10%', mJul26: '20%', mAug26: '40%', mSep26: '60%', mOct26: '80%', mNov26: '100%',
+                deadline: document.getElementById('mDeadline').value,
+                owner: document.getElementById('mOwner').value,
+                status: document.getElementById('mStatus').value
+            };
+
+            if (!teamMetricsData[currentSelectedTeamName]) {
+                teamMetricsData[currentSelectedTeamName] = [];
+            }
+            teamMetricsData[currentSelectedTeamName].push(newM);
+
+            closeAddMetricModal();
+            refreshDashboardAndTables();
+            renderTeamDetailView(currentSelectedTeamName);
+        }
+
+        function openEntryModal() {
+            document.getElementById('inputWk').value = new Date().toISOString().split('T')[0];
+            document.getElementById('entryModal').classList.remove('hidden');
+        }
+
+        function closeEntryModal() {
+            document.getElementById('entryModal').classList.add('hidden');
+        }
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            const teamName = document.getElementById('inputTeam').value;
+            const newStatus = document.getElementById('inputStatus').value;
+            const newLog = {
+                wk: document.getElementById('inputWk').value,
+                team: teamName,
+                metric: document.getElementById('inputMetric').value,
+                mgr: document.getElementById('inputMgr').value,
+                goal: document.getElementById('inputGoal').value,
+                val: document.getElementById('inputVal').value,
+                pct: parseInt(document.getElementById('inputPct').value) || 0,
+                status: newStatus,
+                move: newStatus === 'Off Pace' ? 'Off Pace' : 'Improving',
+                cause: document.getElementById('inputCause').value || 'None',
+                soln: document.getElementById('inputSoln').value || 'None required',
+                owner: document.getElementById('inputOwner').value,
+                supp: document.getElementById('inputSupp').value,
+                sub: 'Yes'
+            };
+
+            weeklyLogData.unshift(newLog);
+
+            // Update team aggregate status
+            const t = teamData.find(tm => tm.name === teamName);
+            if (t) {
+                if (newStatus === 'Off Pace') t.offPace += 1;
+                if (document.getElementById('inputSupp').value !== 'None') t.support += 1;
+            }
+
+            closeEntryModal();
+            refreshDashboardAndTables();
+            switchTab('Weekly_Report_Log');
+        }
+
+        function filterTeamIndex() {
+            const q = document.getElementById('teamSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#teamIndexTable tbody tr');
+            rows.forEach(r => {
+                r.style.display = r.innerText.toLowerCase().includes(q) ? '' : 'none';
+            });
+        }
+
+        function filterWeeklyLog() {
+            const q = document.getElementById('weeklySearch').value.toLowerCase();
+            const status = document.getElementById('statusFilter').value;
+            const rows = document.querySelectorAll('#weeklyLogTable tbody tr');
+            rows.forEach(r => {
+                const textMatch = r.innerText.toLowerCase().includes(q);
+                const statusMatch = (status === 'ALL') || r.querySelector('td:nth-child(8)').innerText.includes(status);
+                r.style.display = (textMatch && statusMatch) ? '' : 'none';
+            });
+        }
+
+        function generateAppsScriptCode() {
+            const script = `/**
+ * HISD CCDA Executive Metric Tracker - Live Google Apps Script Automation Engine
+ * Includes 1-Click "Add New Team Tab" Custom Menu & Automated Gap Reminders
+ */
+
+function onOpen() {
+  var ui = SpreadsheetApp.getUi();
+  ui.createMenu('HISD Tracker')
+    .addItem('Add New Team Tab (Automated)', 'addNewTeamTab')
+    .addItem('Re-Sync Validation & Rules', 'buildHISDExecutiveTracker')
+    .addToUi();
+}
+
+function buildHISDExecutiveTracker() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  
+  var tabs = [
+    "DC_Dashboard", "Team_Index", "Weekly_Report_Log", 
+    "Monthly_By_Team", "Monthly_By_Metric", "HISD_Calendar_2026_2027", 
+    "Dropdowns_Legend", "Start_Guide", "TEMPLATE_Team_Tab"
+  ];
+  
+  tabs.forEach(function(name) {
+    if (!ss.getSheetByName(name)) {
+      ss.insertSheet(name);
+    }
+  });
+
+  // Setup Data Validation Rules in Weekly Report Log
+  var logSheet = ss.getSheetByName("Weekly_Report_Log");
+  var statusRule = SpreadsheetApp.newDataValidation()
+      .requireValueInList(["On Track", "Off Pace", "At Risk", "Complete", "Not Started"])
+      .setAllowInvalid(false).build();
+  logSheet.getRange("H2:H1000").setDataValidation(statusRule);
+
+  // Setup Automated Daily Email Gap Reminder Trigger (8:00 AM Daily)
+  ScriptApp.newTrigger('sendDailyGapReminders')
+      .timeBased().everyDays(1).atHour(8).create();
+
+  SpreadsheetApp.getUi().alert("HISD Executive Tracker Deployed & Menu Created!");
+}
+
+/**
+ * 1-CLICK AUTOMATED TEAM TAB CREATOR
+ */
+function addNewTeamTab() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ui = SpreadsheetApp.getUi();
+  
+  var namePrompt = ui.prompt('Add New Team Tab', 'Enter exact Team Name (e.g. Science_Primary):', ui.ButtonSet.OK_CANCEL);
+  if (namePrompt.getSelectedButton() !== ui.Button.OK) return;
+  var teamName = namePrompt.getResponseText().trim();
+  if (!teamName) return;
+
+  var deptPrompt = ui.prompt('Add New Team Tab', 'Enter Department Name:', ui.ButtonSet.OK_CANCEL);
+  var deptName = deptPrompt.getResponseText().trim();
+
+  var mgrPrompt = ui.prompt('Add New Team Tab', 'Enter Executive Director / Manager Name:', ui.ButtonSet.OK_CANCEL);
+  var mgrName = mgrPrompt.getResponseText().trim();
+
+  // 1. Clone TEMPLATE_Team_Tab
+  var template = ss.getSheetByName('TEMPLATE_Team_Tab');
+  if (!template) {
+    ui.alert('Error: TEMPLATE_Team_Tab not found!');
+    return;
+  }
+  var newSheet = template.copyTo(ss).setName(teamName);
+  
+  // 2. Register in Team_Index
+  var indexSheet = ss.getSheetByName('Team_Index');
+  if (indexSheet) {
+    indexSheet.appendRow([teamName, deptName, mgrName, "Director Lead", "100%", "100%", "100%", 0, 0, "On Track"]);
+  }
+
+  // 3. Register in Dropdowns_Legend
+  var legendSheet = ss.getSheetByName('Dropdowns_Legend');
+  if (legendSheet) {
+    legendSheet.appendRow([teamName]);
+  }
+
+  ui.alert('Success! Team tab "' + teamName + '" created and registered across all executive dashboards.');
+}
+
+function sendDailyGapReminders() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var logSheet = ss.getSheetByName("Weekly_Report_Log");
+  var data = logSheet.getDataRange().getValues();
+  var offPaceMetrics = [];
+
+  for (var i = 1; i < data.length; i++) {
+    var status = data[i][7];
+    if (status === "Off Pace" || status === "At Risk") {
+      offPaceMetrics.push(data[i][1] + ": " + data[i][2] + " (Owner: " + data[i][11] + ")");
+    }
+  }
+
+  if (offPaceMetrics.length > 0) {
+    var body = "HISD CCDA Executive Digest - Action Required:\\n\\n" +
+               "The following metrics are marked OFF PACE or AT RISK:\\n\\n" +
+               offPaceMetrics.join("\\n") + 
+               "\\n\\nPlease review the Google Sheet DC_Dashboard to deploy support.";
+    MailApp.sendEmail(Session.getActiveUser().getEmail(), "HISD CCDA Alert: Metrics Off Pace Summary", body);
+  }
+}`;
+            document.getElementById('scriptCodeBlock').textContent = script;
+        }
+
+        function openScriptModal() {
+            document.getElementById('scriptModal').classList.remove('hidden');
+        }
+
+        function closeScriptModal() {
+            document.getElementById('scriptModal').classList.add('hidden');
+        }
+
+        function copyScriptCode() {
+            const code = document.getElementById('scriptCodeBlock').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                const btnText = document.getElementById('copyBtnText');
+                btnText.textContent = 'Copied to Clipboard!';
+                setTimeout(() => { btnText.textContent = 'Copy Apps Script Code'; }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
